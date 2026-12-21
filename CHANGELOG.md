@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v3.0.0-alpha.2
+
 - [change] Targets .NET 8.0 instead of .NET 6.0.
 - [change] Licensed under MIT instead of GPL v3. The source files no longer carry the GPL header.
 - [none] Added the Demo.Builder project, a demo that sets up the application with ApplicationBuilder.
