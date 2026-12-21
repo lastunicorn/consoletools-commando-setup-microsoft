@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [none] The publish workflow uses NuGet Trusted Publishing instead of the NUGET_API_KEY secret.
+
 ## v3.0.0-alpha.2
 
 - [change] Targets .NET 8.0 instead of .NET 6.0.
