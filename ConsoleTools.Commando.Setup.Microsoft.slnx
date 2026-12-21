@@ -1,0 +1,6 @@
+<Solution>
+	<Project Path="sources/ConsoleTools.Commando.Setup.Microsoft.Demo.Builder/ConsoleTools.Commando.Setup.Microsoft.Demo.Builder.csproj" />
+	<Project Path="sources/ConsoleTools.Commando.Setup.Microsoft.Demo/ConsoleTools.Commando.Setup.Microsoft.Demo.csproj" />
+	<Project Path="sources/ConsoleTools.Commando.Setup.Microsoft.Tests/ConsoleTools.Commando.Setup.Microsoft.Tests.csproj" />
+	<Project Path="sources/ConsoleTools.Commando.Setup.Microsoft/ConsoleTools.Commando.Setup.Microsoft.csproj" />
+</Solution>

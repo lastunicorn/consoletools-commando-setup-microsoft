@@ -1,0 +1,36 @@
+<Project>
+
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<Nullable>disable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<Company>Dust in the Wind</Company>
+		<Authors>Dust in the Wind</Authors>
+		<Product>ConsoleTools.Commando.Setup.Microsoft</Product>
+		<Copyright>Copyright © 2022-2026 Dust in the Wind</Copyright>
+		<Version>0.0.0.0</Version>
+		<Description>A setup package for Console Tools Commando. Uses Microsoft Dependency Injection to easily setup the application.</Description>
+		<PackageReleaseNotes>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)releasenotes.txt'))</PackageReleaseNotes>
+		<PackageTags>consoletools-commando console cli command-line setup dependency-injection microsoft-dependency-injection</PackageTags>
+		<RepositoryType>git</RepositoryType>
+		<PublishRepositoryUrl>true</PublishRepositoryUrl>
+		<EmbedUntrackedSources>true</EmbedUntrackedSources>
+		<PackageLicenseFile>LICENSE</PackageLicenseFile>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageIcon>icon.png</PackageIcon>
+
+		<PackageProjectUrl>https://github.com/lastunicorn/consoletools-commando-setup-microsoft</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/lastunicorn/consoletools-commando-setup-microsoft</RepositoryUrl>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="$(MSBuildThisFileDirectory)LICENSE"      Pack="true" PackagePath="" Link="LICENSE" />
+		<None Include="$(MSBuildThisFileDirectory)README.md"    Pack="true" PackagePath="" Link="README.md" />
+		<None Include="$(MSBuildThisFileDirectory)CHANGELOG.md" Pack="true" PackagePath="" Link="CHANGELOG.md" />
+		<None Include="$(MSBuildThisFileDirectory)icon.png"     Pack="true" PackagePath="" Link="icon.png" />
+	</ItemGroup>
+
+</Project>
