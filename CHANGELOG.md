@@ -3,6 +3,8 @@
 ## Unreleased
 
 - [none] The publish workflow uses NuGet Trusted Publishing instead of the NUGET_API_KEY secret.
+- [none] The publish workflow rejects prerelease labels with leading zeros, like v3.0.0-alpha.01,
+  at its version check: NuGet does not accept them, so the build failed later.
 
 ## v3.0.0-alpha.2
 
