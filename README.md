@@ -59,7 +59,7 @@ internal class ReadCommand : IConsoleCommand
 The repository includes two sample CLI projects:
 
 - `sources/ConsoleTools.Commando.Setup.Microsoft.Demo.Builder`: sets up the application with the `ApplicationBuilder`, the recommended approach.
-- `sources/ConsoleTools.Commando.Setup.Microsoft.Demo`: sets up the application by registering Commando into an `IServiceCollection` with `AddCommando`.
+- `sources/ConsoleTools.Commando.Setup.Microsoft.Demo.DependencyInjection`: sets up the application by registering Commando into an `IServiceCollection` with `AddCommando`.
 
 You can use these projects as reference implementations.
 

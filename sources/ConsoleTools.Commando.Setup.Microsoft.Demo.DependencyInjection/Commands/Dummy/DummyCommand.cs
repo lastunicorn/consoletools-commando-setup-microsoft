@@ -1,4 +1,4 @@
-﻿namespace DustInTheWind.ConsoleTools.Commando.Setup.Microsoft.Demo.Commands.Dummy;
+﻿namespace DustInTheWind.ConsoleTools.Commando.Setup.Microsoft.Demo.DependencyInjection.Commands.Dummy;
 
 [NamedCommand("dummy", Description = "A dummy command that shows how to create parameters of different types.")]
 internal class DummyCommand : IConsoleCommand<DummyViewModel>

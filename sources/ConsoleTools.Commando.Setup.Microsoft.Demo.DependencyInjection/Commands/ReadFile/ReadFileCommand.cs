@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace DustInTheWind.ConsoleTools.Commando.Setup.Microsoft.Demo.Commands.ReadFile;
+namespace DustInTheWind.ConsoleTools.Commando.Setup.Microsoft.Demo.DependencyInjection.Commands.ReadFile;
 
 [NamedCommand("read", Description = "Display the content of a text file.")]
 internal class ReadFileCommand : IConsoleCommand<ReadFileViewModel>

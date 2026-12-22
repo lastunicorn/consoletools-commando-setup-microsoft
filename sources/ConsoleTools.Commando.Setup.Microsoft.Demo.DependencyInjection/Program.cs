@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 
-namespace DustInTheWind.ConsoleTools.Commando.Setup.Microsoft.Demo;
+namespace DustInTheWind.ConsoleTools.Commando.Setup.Microsoft.Demo.DependencyInjection;
 
 /// <summary>
 /// Note: The suggested setup approach is the one using <see cref="ApplicationBuilder"/>.

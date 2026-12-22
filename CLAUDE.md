@@ -10,7 +10,7 @@ The solution `ConsoleTools.Commando.Setup.Microsoft.slnx` has four projects unde
 
 - `ConsoleTools.Commando.Setup.Microsoft`: the library, the only project packed. Targets `net8.0`.
 - `ConsoleTools.Commando.Setup.Microsoft.Demo.Builder`: a console app that sets up the library with `ApplicationBuilder`. Targets `net10.0`.
-- `ConsoleTools.Commando.Setup.Microsoft.Demo`: a console app that sets up the library with `AddCommando` on an `IServiceCollection`. Targets `net10.0`.
+- `ConsoleTools.Commando.Setup.Microsoft.Demo.DependencyInjection`: a console app that sets up the library with `AddCommando` on an `IServiceCollection`. Targets `net10.0`.
 - `ConsoleTools.Commando.Setup.Microsoft.Tests`: the tests (xunit v3).
 
 ## Commands
@@ -19,7 +19,7 @@ The solution `ConsoleTools.Commando.Setup.Microsoft.slnx` has four projects unde
 dotnet build ConsoleTools.Commando.Setup.Microsoft.slnx -c Release
 dotnet test ConsoleTools.Commando.Setup.Microsoft.slnx -c Release --no-build
 dotnet run --project sources/ConsoleTools.Commando.Setup.Microsoft.Demo.Builder
-dotnet run --project sources/ConsoleTools.Commando.Setup.Microsoft.Demo
+dotnet run --project sources/ConsoleTools.Commando.Setup.Microsoft.Demo.DependencyInjection
 ```
 
 ## Documentation
