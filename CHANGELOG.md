@@ -6,6 +6,7 @@
 - [none] The publish workflow rejects prerelease labels with leading zeros, like v3.0.0-alpha.01,
   at its version check: NuGet does not accept them, so the build failed later.
 - [none] Renamed the Demo project to Demo.DependencyInjection, to match Demo.Builder.
+- [none] All text files use LF line endings on every OS, instead of CRLF for the C# files.
 
 ## v3.0.0-alpha.2
 
