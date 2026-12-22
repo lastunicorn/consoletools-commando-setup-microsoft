@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- [change] References ConsoleTools.Commando 3.0.0-alpha.3, and no longer ConsoleTools.Commando.Parsing.
+  The default syntax is PosixSyntax, from the DustInTheWind.ConsoleTools.Commando.Syntax namespace,
+  instead of the obsolete CliSyntax, which was the same syntax. An application that names CliSyntax
+  itself uses PosixSyntax instead, or references ConsoleTools.Commando.Parsing.
+- [change] An application that passes typeof(WindowsSyntax) to UseCommandParser imports
+  DustInTheWind.ConsoleTools.Commando.Syntax instead of DustInTheWind.ConsoleTools.Commando.Parsing.
+
 ## v3.0.0-alpha.2
 
 - [change] Targets .NET 8.0 instead of .NET 6.0.

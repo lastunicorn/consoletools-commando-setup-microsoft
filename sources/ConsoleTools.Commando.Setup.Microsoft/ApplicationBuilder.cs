@@ -1,6 +1,5 @@
 ﻿using System.Reflection;
 using DustInTheWind.ConsoleTools.Commando.Metadata;
-using DustInTheWind.ConsoleTools.Commando.Parsing;
 using DustInTheWind.ConsoleTools.Commando.Routing;
 using DustInTheWind.ConsoleTools.Commando.Syntax;
 using Microsoft.Extensions.DependencyInjection;
@@ -128,7 +127,7 @@ public class ApplicationBuilder
 	}
 
 	/// <summary>
-	/// Replaces the default command line syntax, <see cref="CliSyntax"/>, with the specified type,
+	/// Replaces the default command line syntax, <see cref="PosixSyntax"/>, with the specified type,
 	/// which must implement <see cref="ICliSyntax"/>.
 	/// </summary>
 	public ApplicationBuilder UseCommandParser(Type commandParserType)
@@ -196,7 +195,7 @@ public class ApplicationBuilder
 	private IServiceProvider FinalizeContainerSetup()
 	{
 		if (!isCommandParserConfigured)
-			serviceCollection.AddTransient(typeof(ICliSyntax), typeof(CliSyntax));
+			serviceCollection.AddTransient(typeof(ICliSyntax), typeof(PosixSyntax));
 
 		metadataContext.Freeze();
 
