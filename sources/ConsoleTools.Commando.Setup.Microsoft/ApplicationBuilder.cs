@@ -44,9 +44,10 @@ public class ApplicationBuilder : ApplicationBuilderBase<ApplicationBuilder>
 
 	/// <summary>
 	/// Adds the services to a new <see cref="IServiceCollection"/>, then runs the actions given to
-	/// <see cref="ConfigureServices"/>, and builds the service provider.
+	/// <see cref="ConfigureServices"/>, and builds the service provider. Disposing it disposes the
+	/// services that it created, but not the instances that it was given.
 	/// </summary>
-	protected override Func<Type, object> BuildContainer(IReadOnlyList<ServiceRegistration> registrations)
+	protected override BuiltContainer BuildContainer(IReadOnlyList<ServiceRegistration> registrations)
 	{
 		ServiceCollection serviceCollection = new();
 		serviceCollection.AddServices(registrations);
@@ -55,6 +56,6 @@ public class ApplicationBuilder : ApplicationBuilderBase<ApplicationBuilder>
 			action(serviceCollection);
 
 		ServiceProvider serviceProvider = serviceCollection.BuildServiceProvider();
-		return x => serviceProvider.GetRequiredService(x);
+		return new BuiltContainer(x => serviceProvider.GetRequiredService(x), serviceProvider.DisposeAsync);
 	}
 }

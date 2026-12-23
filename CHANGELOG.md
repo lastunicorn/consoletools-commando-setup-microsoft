@@ -2,18 +2,28 @@
 
 ## Unreleased
 
-- [change] References ConsoleTools.Commando 3.0.0-alpha.4.
+- [change] References ConsoleTools.Commando 3.0.0-alpha.5.
 - [change] ApplicationBuilder derives from ApplicationBuilderBase<ApplicationBuilder>, from the
-  ConsoleTools.Commando package. Its methods are the same, so the code that calls them compiles
-  unchanged, but it must be recompiled.
-- [new] UseSyntax(ICliSyntax) and UseSyntax<TSyntax>() choose the syntax. UseCommandParser(Type) is
-  obsolete.
+  ConsoleTools.Commando package. Its methods are the same, except UseCommandParser(Type), which is
+  removed, so the code that calls the others compiles unchanged, but it must be recompiled.
+- [new] UseSyntax(ICliSyntax), UseSyntax<TSyntax>() and UseSyntax(Type) choose the syntax.
+- [delete] UseCommandParser(Type) is removed. UseSyntax(Type) replaces it:
+  `UseSyntax(typeof(WindowsSyntax))`, or `UseSyntax<WindowsSyntax>()`.
+- [new] UseConsoleOutput, HandleUnknownArguments, UseParsingCulture, AddValueConverter and
+  RegisterCommandsFromAssemblyContaining<T>() come from the builder of ConsoleTools.Commando
+  3.0.0-alpha.5, whose changelog describes them.
 - [change] The syntax is created once, with ApplicationBuilder and with AddCommando, and the
   application and the help command share it. It was created for each service that needed it.
 - [new] HandleUsageErrors sets the handler called for a mistake on the command line, like an unknown
   command or a missing parameter. It can report the error in its own words and choose the exit code.
-- [new] RunAsync builds the application, runs it and returns the exit code. A failure while building
-  it reaches the HandleExceptions handler, and the run exits with code 1.
+- [new] RunAsync builds the application, runs it, disposes the service provider and returns the
+  exit code. Disposing the service provider disposes the services that it created, like files or
+  connections. A failure while building the application, or while disposing the service provider,
+  reaches the HandleExceptions handler, and the run exits with code 1, or keeps its own exit code
+  when it is not 0.
+- [new] ApplicationBuilder is IAsyncDisposable. After Build(), dispose it once the application has
+  run, to dispose the service provider: `await using ApplicationBuilder builder = ...`. Before,
+  nothing disposed it.
 - [change] ConfigureServices runs its action when the application is built, after the Commando
   services are registered, instead of at once. A service that it registers replaces the Commando
   one, the syntax and the commands included.
