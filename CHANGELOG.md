@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v3.0.0-beta
+
 - [change] References ConsoleTools.Commando 3.0.0-alpha.5.
 - [change] ApplicationBuilder derives from ApplicationBuilderBase<ApplicationBuilder>, from the
   ConsoleTools.Commando package. Its methods are the same, except UseCommandParser(Type), which is
