@@ -1,6 +1,4 @@
 ﻿using System.Reflection;
-using DustInTheWind.ConsoleTools.Commando.Metadata;
-using DustInTheWind.ConsoleTools.Commando.Routing;
 using DustInTheWind.ConsoleTools.Commando.Syntax;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -28,26 +26,7 @@ public static class DependencyInjectionSetup
 	/// </summary>
 	public static void AddCommando(this IServiceCollection serviceCollection, Type commandParserType, params Assembly[] assemblies)
 	{
-		serviceCollection.AddTransient<EnhancedConsole>();
-
-		serviceCollection.AddTransient<CommandRouter>();
-		serviceCollection.AddTransient<ICommandFactory, CommandFactory>();
-		serviceCollection.AddTransient(typeof(ICliSyntax), commandParserType);
-
-		MetadataContext metadataContext = new();
-		metadataContext.LoadFromAssemblyContaining<MetadataContext>();
-		metadataContext.LoadFrom(assemblies);
-
-		metadataContext.Freeze();
-
-		serviceCollection.AddSingleton(metadataContext);
-
-		foreach (Type type in metadataContext.Commands.GetCommandTypes())
-			serviceCollection.AddTransient(type);
-
-		foreach (Type type in metadataContext.Views.GetViewTypes())
-			serviceCollection.AddTransient(type);
-
-		serviceCollection.AddSingleton<Application>();
+		IReadOnlyList<ServiceRegistration> registrations = CommandoServices.CreateRegistrations(commandParserType, assemblies);
+		serviceCollection.AddServices(registrations);
 	}
 }

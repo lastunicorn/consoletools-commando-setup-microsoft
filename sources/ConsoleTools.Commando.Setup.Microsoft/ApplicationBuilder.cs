@@ -1,8 +1,4 @@
-﻿using System.Reflection;
-using DustInTheWind.ConsoleTools.Commando.Metadata;
-using DustInTheWind.ConsoleTools.Commando.Routing;
-using DustInTheWind.ConsoleTools.Commando.Syntax;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 
 namespace DustInTheWind.ConsoleTools.Commando.Setup.Microsoft;
 
@@ -10,24 +6,16 @@ namespace DustInTheWind.ConsoleTools.Commando.Setup.Microsoft;
 /// Builds a Commando <see cref="Application"/> whose commands, views and services are created by
 /// the Microsoft dependency injection container.
 /// </summary>
-public class ApplicationBuilder
+public class ApplicationBuilder : ApplicationBuilderBase<ApplicationBuilder>
 {
-	private readonly IServiceCollection serviceCollection;
-	private readonly MetadataContext metadataContext;
-	private bool isCommandParserConfigured;
-	private EventHandler<UnhandledApplicationExceptionEventArgs> unhandledExceptionHandler;
+	private readonly List<Action<IServiceCollection>> configureServicesActions = [];
 
 	/// <summary>
-	/// Initializes a new instance of the <see cref="ApplicationBuilder"/> class, with the Commando
-	/// services and the built-in commands, like help, already registered.
+	/// Initializes a new instance of the <see cref="ApplicationBuilder"/> class, with the built-in
+	/// commands, like help, already registered.
 	/// </summary>
 	public ApplicationBuilder()
 	{
-		serviceCollection = new ServiceCollection();
-		metadataContext = new MetadataContext();
-
-		ConfigureDefaultServices();
-		LoadDefaultCommands();
 	}
 
 	/// <summary>
@@ -39,172 +27,34 @@ public class ApplicationBuilder
 		return new ApplicationBuilder();
 	}
 
-	private void ConfigureDefaultServices()
-	{
-		serviceCollection.AddTransient<EnhancedConsole>();
-
-		serviceCollection.AddTransient<CommandRouter>();
-		serviceCollection.AddTransient<ICommandFactory, CommandFactory>();
-
-		serviceCollection.AddSingleton(metadataContext);
-
-		serviceCollection.AddSingleton<Application>();
-	}
-
-	private void LoadDefaultCommands()
-	{
-		metadataContext.LoadFromAssemblyContaining<MetadataContext>();
-	}
-
 	/// <summary>
-	/// Registers the commands and views found in the assembly returned by the specified provider.
-	/// </summary>
-	public ApplicationBuilder RegisterCommandsFrom(Func<Assembly> assemblyProvider)
-	{
-		if (assemblyProvider == null) throw new ArgumentNullException(nameof(assemblyProvider));
-
-		Assembly assembly = assemblyProvider();
-		metadataContext.LoadFrom(assembly);
-
-		return this;
-	}
-
-	/// <summary>
-	/// Registers the commands and views found in the assemblies returned by the specified provider.
-	/// </summary>
-	public ApplicationBuilder RegisterCommandsFrom(Func<IEnumerable<Assembly>> assemblyProvider)
-	{
-		if (assemblyProvider == null) throw new ArgumentNullException(nameof(assemblyProvider));
-
-		Assembly[] assemblies = assemblyProvider().ToArray();
-		metadataContext.LoadFrom(assemblies);
-
-		return this;
-	}
-
-	/// <summary>
-	/// Registers the commands and views found in the specified assemblies.
-	/// </summary>
-	public ApplicationBuilder RegisterCommandsFrom(params Assembly[] assemblies)
-	{
-		metadataContext.LoadFrom(assemblies);
-
-		return this;
-	}
-
-	/// <summary>
-	/// Registers the commands and views found in the assembly that contains the specified type.
-	/// </summary>
-	public ApplicationBuilder RegisterCommandsFromAssemblyContaining(Type type)
-	{
-		if (type == null) throw new ArgumentNullException(nameof(type));
-
-		metadataContext.LoadFrom(type.Assembly);
-
-		return this;
-	}
-
-	/// <summary>
-	/// Registers the commands and views found in the assembly that calls this method.
-	/// </summary>
-	public ApplicationBuilder RegisterCommandsFromCurrentAssembly()
-	{
-		Assembly assembly = Assembly.GetCallingAssembly();
-		metadataContext.LoadFrom(assembly);
-
-		return this;
-	}
-
-	/// <summary>
-	/// Registers the commands and views found in the entry assembly of the process.
-	/// </summary>
-	public ApplicationBuilder RegisterCommandsFromEntryAssembly()
-	{
-		Assembly assembly = Assembly.GetEntryAssembly();
-		metadataContext.LoadFrom(assembly);
-
-		return this;
-	}
-
-	/// <summary>
-	/// Replaces the default command line syntax, <see cref="PosixSyntax"/>, with the specified type,
-	/// which must implement <see cref="ICliSyntax"/>.
-	/// </summary>
-	public ApplicationBuilder UseCommandParser(Type commandParserType)
-	{
-		if (commandParserType == null) throw new ArgumentNullException(nameof(commandParserType));
-
-		bool typeIsCommandParser = typeof(ICliSyntax).IsAssignableFrom(commandParserType);
-
-		if (!typeIsCommandParser)
-		{
-			string typeFullName = commandParserType.FullName;
-			string commandParserTypeFullName = typeof(ICliSyntax).FullName;
-			string message = $"Type {typeFullName} does not represent a command parser. A command parser must implement the {commandParserTypeFullName} interface.";
-
-			throw new ArgumentException(message, nameof(commandParserType));
-		}
-
-		serviceCollection.AddTransient(typeof(ICliSyntax), commandParserType);
-
-		isCommandParserConfigured = true;
-
-		return this;
-	}
-
-	/// <summary>
-	/// Gives access to the underlying <see cref="IServiceCollection"/>, to register more services,
-	/// like the ones the commands depend on.
+	/// Registers more services in the <see cref="IServiceCollection"/>, like the ones the commands
+	/// depend on. The action runs when the application is built, after the Commando services are
+	/// registered, so a service that it registers replaces the Commando one.
 	/// </summary>
 	public ApplicationBuilder ConfigureServices(Action<IServiceCollection> action)
 	{
-		if (action == null) throw new ArgumentNullException(nameof(action));
+		if (action == null)
+			throw new ArgumentNullException(nameof(action));
 
-		action(serviceCollection);
-
-		return this;
-	}
-
-	/// <summary>
-	/// Sets the handler called when the application run throws an exception. The handler can set
-	/// <see cref="UnhandledApplicationExceptionEventArgs.IsHandled"/> to stop Commando from displaying
-	/// the error.
-	/// </summary>
-	public ApplicationBuilder HandleExceptions(EventHandler<UnhandledApplicationExceptionEventArgs> eventHandler)
-	{
-		unhandledExceptionHandler = eventHandler;
+		configureServicesActions.Add(action);
 
 		return this;
 	}
 
 	/// <summary>
-	/// Builds the dependency container and returns the <see cref="Application"/> created by it.
-	/// No more commands can be registered after this call.
+	/// Adds the services to a new <see cref="IServiceCollection"/>, then runs the actions given to
+	/// <see cref="ConfigureServices"/>, and builds the service provider.
 	/// </summary>
-	public Application Build()
+	protected override Func<Type, object> BuildContainer(IReadOnlyList<ServiceRegistration> registrations)
 	{
-		IServiceProvider serviceProvider = FinalizeContainerSetup();
-		Application application = serviceProvider.GetService<Application>();
+		ServiceCollection serviceCollection = new();
+		serviceCollection.AddServices(registrations);
 
-		if (unhandledExceptionHandler != null)
-			application.UnhandledApplicationException += unhandledExceptionHandler;
+		foreach (Action<IServiceCollection> action in configureServicesActions)
+			action(serviceCollection);
 
-		return application;
-	}
-
-	private IServiceProvider FinalizeContainerSetup()
-	{
-		if (!isCommandParserConfigured)
-			serviceCollection.AddTransient(typeof(ICliSyntax), typeof(PosixSyntax));
-
-		metadataContext.Freeze();
-
-		foreach (Type type in metadataContext.Commands.GetCommandTypes())
-			serviceCollection.AddTransient(type);
-
-		foreach (Type type in metadataContext.Views.GetViewTypes())
-			serviceCollection.AddTransient(type);
-
-		return serviceCollection.BuildServiceProvider();
+		ServiceProvider serviceProvider = serviceCollection.BuildServiceProvider();
+		return x => serviceProvider.GetRequiredService(x);
 	}
 }

@@ -22,6 +22,19 @@ dotnet run --project sources/ConsoleTools.Commando.Setup.Microsoft.Demo.Builder
 dotnet run --project sources/ConsoleTools.Commando.Setup.Microsoft.Demo.DependencyInjection
 ```
 
+## Architecture
+
+The library holds only what is specific to Microsoft Dependency Injection. The setup itself is in the `ConsoleTools.Commando` package, in the `DustInTheWind.ConsoleTools.Commando.Setup` namespace, the parent of the library's namespace:
+
+- `ApplicationBuilder` derives from `ApplicationBuilderBase<ApplicationBuilder>` of the core, which has the `RegisterCommandsFrom...` methods, `UseSyntax`, `HandleExceptions`, `HandleUsageErrors`, `Build` and `RunAsync`, and loads the built-in commands. A new builder setting goes in the core, not here. The builder adds:
+  - `Create()`, next to its public constructor;
+  - `ConfigureServices(Action<IServiceCollection>)`, which records the action;
+  - `BuildContainer`, called by `Build`: it creates a `ServiceCollection`, adds the Commando services, runs the recorded actions, builds the `ServiceProvider`, and returns `x => serviceProvider.GetRequiredService(x)`. The actions come last, so a service that they add replaces the Commando one.
+- `ServiceCollectionExtensions.AddServices` (internal) translates the `ServiceRegistration` list of the core into `ServiceDescriptor`s: an `Instance`, an `ImplementationType`, or a `Factory` called with `GetRequiredService`, with `ServiceLifetime.Singleton` or `ServiceLifetime.Transient` from the `Lifetime`.
+- `DependencyInjectionSetup.AddCommando`, the legacy setup, adds `CommandoServices.CreateRegistrations(syntaxType, assemblies)` to the user's `IServiceCollection`. Without a syntax type, it uses `PosixSyntax`.
+
+The list of services comes from the core, with its own `ICommandFactory`, which creates the commands and the views through the service provider. The adapter has no command factory.
+
 ## Documentation
 
 - [doc/code-conventions.md](doc/code-conventions.md): the C# conventions, imported at the end of this file.
