@@ -1,28 +1,37 @@
-- [change] References ConsoleTools.Commando 3.0.0-alpha.5.
+- [change] References ConsoleTools.Commando 3.0.1.
+- [change] The package has a new icon, the one of ConsoleTools.Commando: a C around a gold prompt
+  chevron, on olive.
+
+Upgrading from 2.x: the changes of the 3.0.0 prereleases.
+
+- [change] Targets .NET 8.0 instead of .NET 6.0.
+- [change] Licensed under MIT instead of GPL v3.
+- [change] References ConsoleTools.Commando 3, and no longer ConsoleTools.Commando.Parsing. The
+  changelog of ConsoleTools.Commando lists the changes to the commands, the views and the command
+  line.
+- [change] The default syntax is PosixSyntax: an argument starting with `/`, like an absolute path,
+  is no longer an option. An application whose users type `/name` calls
+  `UseSyntax<WindowsSyntax>()`. PosixSyntax and WindowsSyntax are in the
+  DustInTheWind.ConsoleTools.Commando.Syntax namespace. An application that names CliSyntax, which
+  is obsolete, uses PosixSyntax instead.
+- [delete] UseCommandParser(Type) is removed. UseSyntax replaces it: `UseSyntax<WindowsSyntax>()`,
+  `UseSyntax(typeof(WindowsSyntax))`, or UseSyntax(ICliSyntax) with an instance.
 - [change] ApplicationBuilder derives from ApplicationBuilderBase<ApplicationBuilder>, from the
-  ConsoleTools.Commando package. Its methods are the same, except UseCommandParser(Type), which is
-  removed, so the code that calls the others compiles unchanged, but it must be recompiled.
-- [new] UseSyntax(ICliSyntax), UseSyntax<TSyntax>() and UseSyntax(Type) choose the syntax.
-- [delete] UseCommandParser(Type) is removed. UseSyntax(Type) replaces it:
-  `UseSyntax(typeof(WindowsSyntax))`, or `UseSyntax<WindowsSyntax>()`.
-- [new] UseConsoleOutput, HandleUnknownArguments, UseParsingCulture, AddValueConverter and
-  RegisterCommandsFromAssemblyContaining<T>() come from the builder of ConsoleTools.Commando
-  3.0.0-alpha.5, whose changelog describes them.
-- [change] The syntax is created once, with ApplicationBuilder and with AddCommando, and the
-  application and the help command share it. It was created for each service that needed it.
-- [new] HandleUsageErrors sets the handler called for a mistake on the command line, like an unknown
-  command or a missing parameter. It can report the error in its own words and choose the exit code.
-- [new] RunAsync builds the application, runs it, disposes the service provider and returns the
-  exit code. Disposing the service provider disposes the services that it created, like files or
-  connections. A failure while building the application, or while disposing the service provider,
-  reaches the HandleExceptions handler, and the run exits with code 1, or keeps its own exit code
-  when it is not 0.
-- [new] ApplicationBuilder is IAsyncDisposable. After Build(), dispose it once the application has
-  run, to dispose the service provider: `await using ApplicationBuilder builder = ...`. Before,
-  nothing disposed it.
+  ConsoleTools.Commando package. Its other methods are the same, so the code that calls them
+  compiles unchanged, but it must be recompiled.
 - [change] ConfigureServices runs its action when the application is built, after the Commando
   services are registered, instead of at once. A service that it registers replaces the Commando
   one, the syntax and the commands included.
 - [change] A second Build throws InvalidOperationException.
 - [change] AddCommando with a syntax type throws ArgumentException at once when the type is not a
-  syntax, instead of failing later, when the service provider is built or the application resolved.
+  syntax.
+- [change] The syntax is created once, and the application and the help command share it.
+- [new] RunAsync builds the application, runs it, disposes the service provider and returns the
+  exit code. A failure while building or disposing reaches the HandleExceptions handler.
+- [new] ApplicationBuilder is IAsyncDisposable. After Build(), dispose it once the application has
+  run, to dispose the service provider and the services that it created:
+  `await using ApplicationBuilder builder = ...`.
+- [new] HandleUsageErrors sets the handler called for a mistake on the command line, like an unknown
+  command or a missing parameter. It can report the error in its own words and choose the exit code.
+- [new] UseConsoleOutput, HandleUnknownArguments, UseParsingCulture, AddValueConverter and
+  RegisterCommandsFromAssemblyContaining<T>() come from the builder of ConsoleTools.Commando.
